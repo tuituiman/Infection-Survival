@@ -2,583 +2,214 @@
 <html lang="th">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>ชุมชนสู้โรค: Survival Outbreak - เกมเอาชีวิตรอดและเรียนรู้โรคติดต่อ</title>
-  <meta name="description" content="เกม 2D Survival จำลองการเอาชีวิตรอดในชุมชน 7 วัน บริหารความหิว ความกระหาย และป้องกันโรคติดต่อสำคัญ เช่น ไข้เลือดออก ไข้หูดับ ฉี่หนู และท้องร่วง">
-  <!-- Google Fonts: Prompt & Outfit -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#0284c7">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <title>BIO-HUNTER: นักล่าเชื้อจิ๋ว</title>
+  <meta name="description" content="เกม Action Roguelite Survivor แนวตั้ง 3 โรคเด็ก 12 ด่าน อาวุธหลัก-เสริม-เกราะหมุนวน + ยารักษาจำเพาะโรค">
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/svg+xml" href="./icons/icon.svg">
+  <link rel="apple-touch-icon" href="./icons/icon.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800&family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css">
-  <!-- Three.js (CDN, no build step) -->
-  <script type="importmap">
-    {
-      "imports": {
-        "three": "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js",
-        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"
-      }
-    }
-  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700;800&family=Prompt:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./css/app.css?v=4">
 </head>
 <body>
-  <div id="game-container">
-    <!-- Main Game Canvas -->
-    <canvas id="game-canvas"></canvas>
+  <div class="app-frame">
+    <div id="toast-wrap"></div>
 
-    <!-- Visual Screen Debuff Overlays -->
-    <div id="vignette-fever" class="screen-fx"></div>
-    <div id="vignette-diarrhea" class="screen-fx"></div>
-    <div id="vignette-danger" class="screen-fx"></div>
-    <div id="tinnitus-flash" class="screen-fx"></div>
-
-    <!-- Top HUD: Time Capsule (Left) & Actions Bar (Right) -->
-    <header id="top-hud">
-      <div class="hud-card time-card" id="time-card">
-        <div class="day-badge" id="hud-day" title="คลิกเพื่อดูสรุปภารกิจประจำวัน">วันที่ 1 / 7</div>
-        <div class="clock-display" id="hud-time">07:00 น.</div>
-        <div class="weather-badge" id="hud-weather">☀️ แดดจัด</div>
-        <div class="star-badge" id="hud-stars" title="ดาวอนามัยสะสม (ทำภารกิจและมินิเกม)">
-          ⭐ <span id="val-stars">0</span>
-        </div>
+    <!-- Top Currency Bar -->
+    <header class="top-bar">
+      <div class="curr-group">
+        <span class="curr-pill gold">💰 <span id="top-gold">100</span></span>
+        <span class="curr-pill gem">💎 <span id="top-gems">60</span></span>
       </div>
-
-      <!-- Right HUD Group: Action Buttons -->
-      <div class="top-hud-right">
-        <div class="hud-card hud-actions">
-          <button id="btn-cert" class="hud-btn" title="เกียรติบัตรฮีโร่ อสม. น้อย">
-            🎓 <span class="btn-text">เกียรติบัตร</span>
-          </button>
-          <button id="btn-minigames-hub" class="hud-btn highlight-gold" title="ศูนย์มินิเกมฝึกทักษะสุขภาพ">
-            🎮 <span class="btn-text">มินิเกม</span>
-          </button>
-          <button id="btn-briefing" class="hud-btn" title="ประกาศเตือนภัยสุขภาพประจำวัน">
-            📰 <span class="btn-text">สรุปรายวัน</span>
-          </button>
-          <button id="btn-quests" class="hud-btn" title="ภารกิจ อสม. ประจำวัน">
-            📋 <span class="btn-text">ภารกิจ อสม.</span> <span id="badge-quest-count" class="badge-count">2</span>
-          </button>
-          <button id="btn-codex" class="hud-btn" title="สารานุกรมโรคติดต่อ">
-            📖 <span class="btn-text">สารานุกรมโรค</span>
-          </button>
-          <button id="btn-sound" class="hud-btn icon-only" title="เปิด/ปิดเสียง">
-            🔊
-          </button>
-          <button id="btn-help" class="hud-btn icon-only" title="วิธีเล่น">
-            ❓
-          </button>
-        </div>
+      <div class="curr-group">
+        <button type="button" class="icon-btn" id="btn-open-cert" title="เกียรติบัตร PNG">🎓</button>
+        <button type="button" class="icon-btn" id="btn-sound" title="เสียง">🔊</button>
       </div>
     </header>
 
-    <!-- Side Status Bar Widget (Character Profile, Survival Needs & Equipment) -->
-    <aside id="vitals-sidebar" class="vitals-panel">
-      <!-- Header: Avatar, Name, Health Status, Quick Chips & Collapse Toggle -->
-      <div class="vitals-header" id="vitals-header">
-        <div class="vitals-avatar-wrap">
-          <div class="vitals-avatar" id="vitals-avatar-icon">🧑‍⚕️</div>
-          <div class="vitals-pulse-ring" id="vitals-pulse-ring"></div>
+    <!-- TAB 1: PLAY -->
+    <main class="tab-body" id="tab-play">
+      <div class="brand-banner">
+        <div class="sub">⚔️ 3 โรคเด็ก • อาวุธหลัก-เสริม-เกราะ ⚔️</div>
+        <h1>BIO-HUNTER</h1>
+        <p>นักล่าเชื้อจิ๋ว • 12 ด่าน • เกราะหมุนวน • ยาจำเพาะโรค</p>
+      </div>
+
+      <div class="hero-stage-showcase">
+        <canvas id="lobby-hero-canvas"></canvas>
+        <div class="showcase-badge" id="showcase-chapter-badge">CHAPTER 1</div>
+      </div>
+
+      <div class="loadout-preview">
+        <div class="loadout-item" id="preview-skin"></div>
+        <div class="loadout-item" id="preview-pet"></div>
+      </div>
+
+      <div class="world-tabs" id="world-tabs"></div>
+
+      <div class="world-card">
+        <div>
+          <h3 id="world-title">บทที่ 1</h3>
+          <small id="world-hint">⚠️</small>
         </div>
-        <div class="vitals-profile-info">
-          <div class="vitals-profile-top">
-            <span class="vitals-role">อสม. ประจำชุมชน</span>
-            <span class="vitals-mobile-hint">แตะเพื่อขยาย ▾</span>
-          </div>
-          <div class="vitals-health-status" id="vitals-health-status">
-            <span class="status-dot"></span>
-            <span id="vitals-status-text">สุขภาพสมบูรณ์</span>
-          </div>
-        </div>
-        <!-- Quick vitals chips (always visible on mobile / collapsed) -->
-        <div class="vitals-quick-row" id="vitals-quick-row">
-          <span class="quick-chip hp" id="quick-hp" title="HP">❤️ 100</span>
-          <span class="quick-chip hunger" id="quick-hunger" title="อาหาร">🍗 100%</span>
-          <span class="quick-chip thirst" id="quick-thirst" title="น้ำ">💧 100%</span>
-          <span class="quick-chip energy" id="quick-energy" title="พลังงาน">⚡ 100%</span>
-        </div>
-        <button id="btn-toggle-vitals" class="vitals-collapse-btn" title="ย่อ/ขยายแถบสถานะ">
-          ◀
+        <div class="stage-row" id="stage-row"></div>
+        <button type="button" class="btn btn-play" id="btn-start-stage">🚀 เริ่มลุยเลย!</button>
+        <button type="button" class="btn btn-endless" id="btn-start-endless">
+          ♾️ โหมด Endless • <span id="endless-best-label">เอาตัวรอดไร้ขีดจำกัด!</span>
         </button>
       </div>
+    </main>
 
-      <!-- Vitals Body -->
-      <div class="vitals-body" id="vitals-body">
-        <!-- 4 Vital Progress Bars -->
-        <div class="vital-item" data-vital="hp">
-          <div class="vital-label">
-            <span class="vital-icon">❤️</span>
-            <span class="vital-name">พลังชีวิต (HP)</span>
-            <span class="vital-val" id="val-hp">100/100</span>
-          </div>
-          <div class="vital-bar-wrap">
-            <div class="vital-bar hp-bar" id="bar-hp" style="width: 100%;"></div>
-          </div>
+    <!-- TAB 2: LAB TALENTS -->
+    <section class="tab-body hidden" id="tab-lab">
+      <h2 style="font-size:1.1rem;">🧬 ห้องแล็บอัปเกรดถาวร</h2>
+      <p style="font-size:0.78rem; color:#94a3b8;">ใช้เหรียญทองที่เก็บได้จากการลุยด่าน เพิ่มพลังถาวรให้ฮีโร่</p>
+      <div class="talent-grid" id="talent-grid"></div>
+    </section>
+
+    <!-- TAB 3: FREE GACHA -->
+    <section class="tab-body hidden" id="tab-gacha">
+      <h2 style="font-size:1.1rem;">🎁 หีบสุ่มคู่หู & สกิน (ฟรี!)</h2>
+      <div class="gacha-row">
+        <div class="gacha-box">
+          <span class="ic">🐾</span>
+          <h4>หีบคู่หูช่วยสู้</h4>
+          <small>สุ่มสัตว์เลี้ยง 6 ตัว</small>
+          <button type="button" class="btn btn-primary btn-sm" id="btn-gacha-pet">เปิด 60 💎</button>
         </div>
-
-        <div class="vital-item" data-vital="hunger">
-          <div class="vital-label">
-            <span class="vital-icon">🍗</span>
-            <span class="vital-name">ความหิว (Hunger)</span>
-            <span class="vital-val" id="val-hunger">100%</span>
-          </div>
-          <div class="vital-bar-wrap">
-            <div class="vital-bar hunger-bar" id="bar-hunger" style="width: 100%;"></div>
-          </div>
-        </div>
-
-        <div class="vital-item" data-vital="thirst">
-          <div class="vital-label">
-            <span class="vital-icon">💧</span>
-            <span class="vital-name">น้ำในร่างกาย (Thirst)</span>
-            <span class="vital-val" id="val-thirst">100%</span>
-          </div>
-          <div class="vital-bar-wrap">
-            <div class="vital-bar thirst-bar" id="bar-thirst" style="width: 100%;"></div>
-          </div>
-        </div>
-
-        <div class="vital-item" data-vital="energy">
-          <div class="vital-label">
-            <span class="vital-icon">⚡</span>
-            <span class="vital-name">พลังงาน (Energy)</span>
-            <span class="vital-val" id="val-energy">100%</span>
-          </div>
-          <div class="vital-bar-wrap">
-            <div class="vital-bar energy-bar" id="bar-energy" style="width: 100%;"></div>
-          </div>
-        </div>
-
-        <!-- Equipment / Protective Gear Badges -->
-        <div class="vitals-section-subtitle">🛡️ อุปกรณ์ป้องกัน:</div>
-        <div id="equipment-badges" class="equipment-grid">
-          <div class="equip-badge" id="badge-boots" title="รองเท้าบูทยาง (ป้องกันฉี่หนู)">
-            👢 <span>ไม่มีบูท (เสี่ยงฉี่หนู)</span>
-          </div>
-          <div class="equip-badge" id="badge-repellent" title="ยากันยุง (ป้องกันไข้เลือดออก)">
-            🧴 <span>ไม่มียากันยุง</span>
-          </div>
-          <div class="equip-badge" id="badge-mask" title="หน้ากากอนามัย (ป้องกันไข้หวัดใหญ่)">
-            😷 <span>ไม่มีหน้ากาก</span>
-          </div>
-        </div>
-
-        <!-- Active Diseases List inside Sidebar -->
-        <div id="active-diseases-container" class="sidebar-diseases"></div>
-      </div>
-    </aside>
-
-    <!-- In-World Context Interaction Prompt -->
-    <div id="interaction-prompt" class="hidden">
-      <span class="key-badge">E</span>
-      <span id="prompt-text">สำรวจ</span>
-    </div>
-
-    <!-- Floating Event Notification Toasts -->
-    <div id="toast-container"></div>
-
-    <!-- Bottom HUD: Hotbar / Inventory Quick Access -->
-    <footer id="bottom-hud">
-      <div class="inventory-title">
-        <span>🎒 กระเป๋าเป้ (กด 1-8 หรือคลิกเพื่อใช้)</span>
-        <span id="inventory-count">0/8</span>
-      </div>
-      <div id="hotbar-slots" class="hotbar-grid">
-        <!-- 8 inventory slots generated by JS -->
-      </div>
-    </footer>
-
-    <!-- On-Screen Virtual Controls for Mobile / Touch -->
-    <div id="touch-controls" class="touch-only">
-      <div id="joystick-zone">
-        <div id="joystick-base">
-          <div id="joystick-knob"></div>
+        <div class="gacha-box">
+          <span class="ic">🧥</span>
+          <h4>หีบสกินฮันเตอร์</h4>
+          <small>สุ่มชุดเกราะ 4 แบบ</small>
+          <button type="button" class="btn btn-amber btn-sm" id="btn-gacha-skin">เปิด 80 💎</button>
         </div>
       </div>
-      <div id="touch-action-buttons">
-        <button id="touch-btn-interact" class="touch-action-btn">
-          <span>🖐️</span>
-          <label>ทำรายการ</label>
-        </button>
-      </div>
-    </div>
+      <h3 style="font-size:0.9rem; color:#7dd3fc;">คู่หูของฉัน (แตะสวมใส่)</h3>
+      <div class="collection-grid" id="pets-grid"></div>
+      <h3 style="font-size:0.9rem; color:#fde047;">สกินของฉัน (แตะสวมใส่)</h3>
+      <div class="collection-grid" id="skins-grid"></div>
+    </section>
 
-    <!-- Modal: Interactive Object Action -->
-    <div id="modal-interaction" class="modal-overlay hidden">
-      <div class="modal-dialog glass-panel">
-        <div class="modal-header">
-          <h2 id="modal-interact-title">ชื่อวัตถุ</h2>
-          <button class="btn-close-modal" id="btn-close-interact">&times;</button>
-        </div>
-        <div class="modal-body" id="modal-interact-body">
-          <!-- Dynamic Action Options -->
-        </div>
-      </div>
-    </div>
+    <!-- TAB 4: BIO-DEX -->
+    <section class="tab-body hidden" id="tab-dex">
+      <h2 style="font-size:1.1rem;">🛡️ จับคู่ 3 โรค (อาวุธเสริม + เกราะ + ยา + Evo)</h2>
+      <div class="evo-list" id="evo-recipes"></div>
+      <h2 style="font-size:1.1rem; margin-top:4px;">📖 คู่มือ 3 โรค & Bio-Dex (13 ตัว)</h2>
+      <div class="dex-grid" id="dex-grid"></div>
+    </section>
 
-    <!-- Modal: Disease Codex (สารานุกรมโรคติดต่อ) -->
-    <div id="modal-codex" class="modal-overlay hidden">
-      <div class="modal-dialog modal-large glass-panel">
-        <div class="modal-header">
-          <h2>📖 สารานุกรม 4 โรคติดต่อและการป้องกัน</h2>
-          <button class="btn-close-modal" id="btn-close-codex">&times;</button>
-        </div>
-        <div class="modal-body codex-layout">
-          <div class="codex-nav" id="codex-tabs">
-            <!-- Tabs generated by JS -->
+    <!-- Bottom Nav -->
+    <nav class="bottom-nav">
+      <button type="button" class="nav-btn active" data-tab="play"><span class="ic">⚔️</span><span>ลุยด่าน</span></button>
+      <button type="button" class="nav-btn" data-tab="lab"><span class="ic">🧬</span><span>แล็บ</span></button>
+      <button type="button" class="nav-btn" data-tab="gacha"><span class="ic">🎁</span><span>หีบคู่หู</span></button>
+      <button type="button" class="nav-btn" data-tab="dex"><span class="ic">📖</span><span>Bio-Dex</span></button>
+    </nav>
+
+    <!-- FULLSCREEN IN-GAME ARENA -->
+    <div id="view-game" class="hidden">
+      <canvas id="game-canvas"></canvas>
+
+      <div class="game-hud-top">
+        <div class="xp-bar"><div class="xp-fill" id="hud-xp-fill"></div></div>
+        <div class="hud-row">
+          <div class="hud-chips">
+            <span class="hud-chip" id="hud-lv">LV.1</span>
+            <span class="hud-chip" id="hud-timer">ห้อง 1/5</span>
+            <span class="hud-chip" id="hud-kills">☠️ 0</span>
+            <span class="hud-chip" id="hud-gold" style="color:#fde047;">💰 0</span>
           </div>
-          <div class="codex-content" id="codex-detail">
-            <!-- Details rendered by JS -->
+          <button type="button" class="hud-pause" id="game-btn-pause">⏸️</button>
+        </div>
+        <div class="status-strip" id="hud-status-strip"></div>
+        <div class="boss-bar hidden" id="hud-boss-wrap">
+          <div class="lbl" id="hud-boss-name">บอส</div>
+          <div class="boss-track"><div class="boss-fill" id="hud-boss-fill" style="width:100%;"></div></div>
+        </div>
+      </div>
+
+      <div class="weapon-strip" id="hud-weapon-strip"></div>
+      <button type="button" class="dash-btn" id="game-btn-dash"><span>💨</span><small id="dash-cd">Dash</small></button>
+      <div class="joy-el hidden" id="joy-el"><div class="joy-knob" id="joy-knob"></div></div>
+
+      <!-- Level-Up Modal -->
+      <div id="modal-levelup" class="modal hidden">
+        <div class="modal-card">
+          <h2>⬆️ LEVEL UP! เลือกสกิล</h2>
+          <div class="lvl-cards" id="levelup-cards"></div>
+          <button type="button" class="btn btn-ghost btn-sm" id="btn-reroll">🎲 สุ่มใหม่ (1)</button>
+        </div>
+      </div>
+
+      <!-- Pause Modal -->
+      <div id="modal-pause" class="modal hidden">
+        <div class="modal-card">
+          <h2>⏸️ พักการต่อสู้</h2>
+          <button type="button" class="btn btn-play" id="btn-resume">▶️ ลุยต่อ</button>
+          <button type="button" class="btn btn-ghost" id="btn-quit">🏠 กลับหน้าหลัก</button>
+        </div>
+      </div>
+
+      <!-- Result + Bonus Vault x2 Quiz Modal -->
+      <div id="modal-result" class="modal hidden">
+        <div class="modal-card">
+          <h2 id="res-title">สรุปผล</h2>
+          <p id="res-stats" style="font-size:0.86rem; color:#e2e8f0;"></p>
+          <button type="button" class="btn btn-amber" id="btn-open-vault">🔐 ตู้เซฟคำถาม 5 วิ (รางวัล x2!)</button>
+          <div id="vault-quiz-box" class="hidden" style="display:flex; flex-direction:column; gap:6px;"></div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:4px;">
+            <button type="button" class="btn btn-primary" id="btn-result-retry">🔄 เล่นใหม่</button>
+            <button type="button" class="btn btn-ghost" id="btn-result-home">🏠 หน้าหลัก</button>
           </div>
         </div>
       </div>
     </div>
 
-    <!-- Modal: How to Play (คู่มือวิธีเล่น) -->
-    <div id="modal-help" class="modal-overlay hidden">
-      <div class="modal-dialog glass-panel">
-        <div class="modal-header">
-          <h2>🎮 วิธีเล่น & เป้าหมายของเกม</h2>
-          <button class="btn-close-modal" id="btn-close-help">&times;</button>
+    <!-- Certificate Modal -->
+    <div id="modal-cert" class="modal hidden">
+      <div class="modal-card">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <h2>🎓 เกียรติบัตร BIO-HUNTER</h2>
+          <button type="button" class="icon-btn" id="close-cert">&times;</button>
         </div>
-        <div class="modal-body help-content">
-          <div class="help-section">
-            <h3>🎯 เป้าหมายหลัก</h3>
-            <p>เอาชีวิตรอดในชุมชนให้ครบ <strong>7 วัน</strong> พร้อมดูแลสุขภาพ ป้องกันและรักษาตนเองจากโรคระบาด 4 ชนิด</p>
-          </div>
-          <div class="help-section">
-            <h3>🕹️ การควบคุม</h3>
-            <p>• <strong>เคลื่อนที่:</strong> ปุ่ม <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> หรือปุ่มลูกศร (หรือจอยสติ๊กบนมือถือ)</p>
-            <p>• <strong>สำรวจ / โต้ตอบ:</strong> ปุ่ม <kbd>E</kbd> หรือปุ่มทำรายการบนหน้าจอ</p>
-            <p>• <strong>ใช้ไอเทมในกระเป๋า:</strong> ปุ่มตัวเลข <kbd>1</kbd> - <kbd>8</kbd> หรือคลิกที่ช่องไอเทม</p>
-          </div>
-          <div class="help-section">
-            <h3>⚠️ 4 กฎเหล็กเอาชีวิตรอด</h3>
-            <ul class="rule-list">
-              <li><strong>หมูกระทะ/เนื้อหมู:</strong> ห้ามกินดิบเด็ดขาด! ต้องนำไปย่างที่เตาให้สุก 100% ป้องกัน <em>ไข้หูดับ</em></li>
-              <li><strong>น้ำดื่ม:</strong> น้ำจากก๊อก/บ่อน้ำต้องนำไปต้มที่เตาก่อนดื่ม ป้องกัน <em>อุจจาระร่วงเฉียบพลัน</em></li>
-              <li><strong>น้ำท่วมขัง:</strong> อย่าเดินลุยน้ำด้วยเท้าเปล่า ต้องสวมรองเท้าบูทก่อนเสมอ ป้องกัน <em>โรคฉี่หนู</em></li>
-              <li><strong>รอบบ้านและเวลาพลบค่ำ:</strong> คว่ำกะลาน้ำขัง ใส่ทรายอะเบทในโอ่ง ทายากันยุง และกางมุ้งเวลานอน ป้องกัน <em>ไข้เลือดออก</em></li>
-            </ul>
-          </div>
+        <input class="field-input" id="cert-name-in" placeholder="ชื่อ-นามสกุล">
+        <input class="field-input" id="cert-school-in" placeholder="โรงเรียน / ชั้นเรียน">
+        <div class="hidden" id="cert-img-wrap">
+          <img id="cert-img-preview" class="cert-img-preview" alt="BIO-HUNTER Certificate PNG">
         </div>
-      </div>
-    </div>
-
-    <!-- Game Over Screen -->
-    <div id="screen-game-over" class="modal-overlay hidden">
-      <div class="modal-dialog glass-panel end-panel danger">
-        <div class="end-icon">💀</div>
-        <h1 class="end-title">คุณหมดสติ / สุขภาพทรุดโทรม</h1>
-        <p id="game-over-cause" class="end-cause">สาเหตุ: สุขภาพทรุดโทรมจากการติดเชื้อ</p>
-        <div id="game-over-lesson" class="lesson-box">
-          <!-- Lesson on what went wrong and medical advice -->
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+          <button type="button" class="btn btn-primary" id="btn-cert-dl">💾 บันทึก PNG</button>
+          <button type="button" class="btn btn-play" style="padding:10px; font-size:0.9rem;" id="btn-cert-share">📤 แชร์</button>
         </div>
-        <div class="end-stats" id="game-over-stats"></div>
-        <div style="display: flex; flex-direction: column; gap: 8px; width: 100%; max-width: 340px;">
-          <button id="btn-ambulance-revive" class="btn-primary-action pulse-anim" style="background: linear-gradient(135deg, #10b981, #059669); box-shadow: 0 4px 16px rgba(16, 185, 129, 0.4);">
-            🚑 เรียกรถพยาบาล 1669 มาช่วย (ลุยต่อ)
-          </button>
-          <button id="btn-restart-game" class="btn btn-secondary" style="border-radius: 30px; padding: 10px 20px;">
-            🔄 เริ่มใหม่อีกครั้งจากวันที่ 1
-          </button>
-        </div>
-      </div>
-    </div>
-
-    <!-- Victory Screen -->
-    <div id="screen-victory" class="modal-overlay hidden">
-      <div class="modal-dialog glass-panel end-panel success">
-        <div class="end-icon">🏆</div>
-        <h1 class="end-title">คุณรอดชีวิตครบ 7 วัน!</h1>
-        <p class="end-cause">ยินดีด้วย! คุณมีสุขอนามัยที่ดีเยี่ยมและป้องกันตนเองจากโรคระบาดได้อย่างปลอดภัย</p>
-        <div class="end-stats" id="victory-stats"></div>
-        <div style="display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin-top: 10px;">
-          <button id="btn-view-cert-victory" class="btn-primary-action pulse-anim" style="background: linear-gradient(135deg, #f59e0b, #d97706); box-shadow: 0 4px 16px rgba(245, 158, 11, 0.4);">
-            🎓 ดูและบันทึกเกียรติบัตรส่งครู
-          </button>
-          <button id="btn-play-again" class="btn btn-secondary" style="border-radius: 30px; padding: 12px 24px;">
-            เล่นอีกรอบเพื่อทำสถิติ
-          </button>
-        </div>
-      </div>
-    </div>
-
-    <!-- Daily Public Health Briefing Modal (7-Day Outbreak Curriculum) -->
-    <div id="modal-briefing" class="modal-overlay hidden">
-      <div class="modal-dialog glass-panel briefing-modal-content">
-        <div class="modal-header">
-          <h2 id="briefing-header-title">🌅 ประกาศเตือนภัยสุขภาพประจำวัน</h2>
-          <button class="btn-close-modal" id="btn-close-briefing">&times;</button>
-        </div>
-        <div class="modal-body" id="briefing-modal-body">
-          <!-- Dynamically filled by JS -->
-        </div>
-      </div>
-    </div>
-
-    <!-- Daily Health Quests Modal -->
-    <div id="modal-quests" class="modal-overlay hidden">
-      <div class="modal-dialog glass-panel" style="max-width: 540px;">
-        <div class="modal-header">
-          <h2>📋 ภารกิจ อสม. ประจำวัน</h2>
-          <button class="btn-close-modal" id="btn-close-quests">&times;</button>
-        </div>
-        <div class="modal-body">
-          <p style="color: var(--text-muted); font-size: 0.88rem; margin-bottom: 12px;">
-            ช่วยดูแลสุขอนามัยชุมชน เมื่อทำภารกิจสำเร็จจะได้รับ <strong>เหรียญจิตอาสา (Health Token 🏅)</strong> นำไปแลกของรางวัลที่ รพ.สต.!
-          </p>
-          <div id="quests-list" class="quests-container"></div>
-        </div>
-      </div>
-    </div>
-
-    <!-- Disease Investigation Modal (Epidemiology Quiz) -->
-    <div id="modal-investigation" class="modal-overlay hidden">
-      <div class="modal-dialog glass-panel" style="max-width: 600px;">
-        <div class="modal-header">
-          <h2>🔍 สอบสวนโรค: <span id="investigate-npc-name">ชาวบ้าน</span></h2>
-          <button class="btn-close-modal" id="btn-close-investigation">&times;</button>
-        </div>
-        <div class="modal-body" id="investigate-modal-body">
-          <div class="investigate-quote-box">
-            <div style="font-weight: 700; color: #f59e0b; margin-bottom: 6px;">💬 คำบอกเล่าอาการของผู้ป่วย:</div>
-            <p id="investigate-quote" style="font-size: 0.95rem; line-height: 1.6; color: #f8fafc; font-style: italic;"></p>
-          </div>
-
-          <div style="margin: 16px 0 10px; font-weight: 700; color: #38bdf8;">
-            🩺 ในฐานะ อสม. คุณวินิจฉัยว่าผู้ป่วยติดเชื้อโรคใด?
-          </div>
-
-          <div id="investigate-choices" class="action-grid"></div>
-
-          <div id="investigate-feedback" class="lesson-box hidden" style="margin-top: 14px;"></div>
-        </div>
-      </div>
-    </div>
-
-    <!-- Food Cupboard Storage Modal -->
-    <div id="modal-cupboard" class="modal-overlay hidden">
-      <div class="modal-dialog glass-panel" style="max-width: 580px;">
-        <div class="modal-header">
-          <h2>🗄️ ตู้กับข้าวในบ้าน (ป้องกันอาหารบูด)</h2>
-          <button class="btn-close-modal" id="btn-close-cupboard">&times;</button>
-        </div>
-        <div class="modal-body">
-          <p style="color: var(--text-muted); font-size: 0.88rem; margin-bottom: 14px;">
-            อาหารที่เก็บในตู้กับข้าวจะ <strong>คงความสดและไม่บูดเน่าจากความร้อน</strong> สามารถเก็บไว้กินวันหลังได้
-          </p>
-          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px;">
-            <div class="storage-column">
-              <h4 style="font-size: 0.9rem; color: #38bdf8; margin-bottom: 8px;">🗄️ ในตู้กับข้าว</h4>
-              <div id="cupboard-items-list" class="storage-list"></div>
-            </div>
-            <div class="storage-column">
-              <h4 style="font-size: 0.9rem; color: #34d399; margin-bottom: 8px;">🎒 ในกระเป๋าเป้</h4>
-              <div id="backpack-food-list" class="storage-list"></div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- Modal: Mini-Games Hub (ศูนย์รวมมินิเกมฝึกทักษะ) -->
-    <div id="modal-minigames-hub" class="modal-overlay hidden">
-      <div class="modal-dialog glass-panel" style="max-width: 560px;">
-        <div class="modal-header">
-          <h2>🎮 ศูนย์ฝึกทักษะมินิเกม อสม.</h2>
-          <button class="btn-close-modal" id="btn-close-minigames-hub">&times;</button>
-        </div>
-        <div class="modal-body">
-          <p style="color: var(--text-muted); font-size: 0.88rem; margin-bottom: 14px;">
-            ฝึกทักษะการป้องกันโรคผ่านมินิเกมสั้น 3-5 วินาที เล่นสนุก ได้ความรู้ และสะสม <strong>⭐ ดาวอนามัย</strong> สำหรับพิมพ์เกียรติบัตร!
-          </p>
-          <div class="minigames-hub-grid">
-            <div class="minigame-hub-card" id="hub-game-mosquito">
-              <div class="hub-icon">🦟</div>
-              <div class="hub-info">
-                <h4>1. มินิเกมตบยุงลาย (ไข้เลือดออก)</h4>
-                <p>แตะตบยุงลายรอบแอ่งน้ำขังให้ทันเวลา ก่อนที่ยุงจะแพร่เชื้อ</p>
-                <span class="hub-reward">⭐ สูงสุด +30 ดาว</span>
-              </div>
-              <button class="btn btn-primary-action btn-sm">เริ่มเล่น</button>
-            </div>
-
-            <div class="minigame-hub-card" id="hub-game-wash">
-              <div class="hub-icon">🧼</div>
-              <div class="hub-info">
-                <h4>2. มินิเกมฟอกสบู่ 7 ขั้นตอน</h4>
-                <p>แตะหรือลากผ่านฟองสบู่ให้แตกครบ 7 จุด เพื่อมือสะอาดปลอดเชื้อ</p>
-                <span class="hub-reward">⭐ สูงสุด +25 ดาว</span>
-              </div>
-              <button class="btn btn-primary-action btn-sm">เริ่มเล่น</button>
-            </div>
-
-            <div class="minigame-hub-card" id="hub-game-cook">
-              <div class="hub-icon">🥩</div>
-              <div class="hub-info">
-                <h4>3. มินิเกมกะจังหวะย่างสุก 100%</h4>
-                <p>กดหยุดความร้อนให้อยู่ในโซนสีเขียว ปลอดภัยจากไข้หูดับ</p>
-                <span class="hub-reward">⭐ สูงสุด +30 ดาว</span>
-              </div>
-              <button class="btn btn-primary-action btn-sm">เริ่มเล่น</button>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- Modal: Interactive Touch Micro Mini-Games -->
-    <div id="modal-minigame" class="modal-overlay hidden">
-      <div class="modal-dialog glass-panel minigame-dialog">
-        <div id="minigame-container">
-          <!-- Rendered dynamically by MiniGameManager -->
-        </div>
-      </div>
-    </div>
-
-    <!-- Modal: Student Health Certificate (เกียรติบัตร อสม. น้อย) -->
-    <div id="modal-certificate" class="modal-overlay hidden">
-      <div class="modal-dialog glass-panel certificate-modal-content">
-        <div class="modal-header">
-          <h2>🎓 เกียรติบัตรฮีโร่ อสม. น้อยประจำชุมชน</h2>
-          <button class="btn-close-modal" id="btn-close-cert">&times;</button>
-        </div>
-        <div class="modal-body">
-          <div class="cert-card" id="cert-card-print">
-            <div class="cert-border-decor"></div>
-            <div class="cert-header">
-              <div class="cert-emblem">🏥</div>
-              <div class="cert-org-text">
-                <h3>กระทรวงสาธารณสุขจำลอง & สถาบันสุขศึกษาชุมชน</h3>
-                <p>ขอเชิดชูเกียรติประวัติเยาวชนผู้พิทักษ์สุขภาพ</p>
-              </div>
-            </div>
-            <div class="cert-title">เกียรติบัตร อสม. น้อยดีเด่น</div>
-            <p class="cert-text-intro">ขอมอบเกียรติบัตรฉบับนี้ให้ไว้เพื่อแสดงว่า</p>
-            
-            <div class="cert-name-row">
-              <input type="text" id="cert-student-name" class="cert-name-input" value="ด.ช. อสม. น้อย ผู้กล้าหาญ" placeholder="พิมพ์ชื่อ-นามสกุลของคุณ" title="คลิกเพื่อแก้ไขชื่อของคุณ">
-            </div>
-            <div class="cert-school-row">
-              <input type="text" id="cert-school-name" class="cert-school-input" value="โรงเรียนชุมชนบ้านสุขภาพดี" placeholder="พิมพ์ชื่อโรงเรียนของคุณ" title="คลิกเพื่อแก้ไขชื่อโรงเรียน">
-            </div>
-
-            <p class="cert-achievement">
-              ได้ปฏิบัติหน้าที่ อสม. เยาวชน ป้องกัน คว่ำกะลา ต้มน้ำสุก ปรุงสุก และเอาชีวิตรอดจากโรคติดต่อในชุมชนสำเร็จ
-            </p>
-
-            <div class="cert-stats-grid">
-              <div class="cert-stat-box">
-                <span class="cert-stat-label">เกรดผลงาน</span>
-                <span class="cert-grade" id="cert-grade-val">A+</span>
-              </div>
-              <div class="cert-stat-box">
-                <span class="cert-stat-label">ดาวอนามัยสะสม</span>
-                <span class="cert-stat-val" id="cert-stars-val">⭐ 180</span>
-              </div>
-              <div class="cert-stat-box">
-                <span class="cert-stat-label">รอดชีวิต</span>
-                <span class="cert-stat-val" id="cert-days-val">7 วัน</span>
-              </div>
-              <div class="cert-stat-box">
-                <span class="cert-stat-label">ฉายาเกียรติยศ</span>
-                <span class="cert-stat-val" id="cert-title-val">มือปราบยุงลายระดับทอง</span>
-              </div>
-            </div>
-
-            <div class="cert-footer">
-              <div class="cert-sign">
-                <div class="sign-line"></div>
-                <span>คุณหมอประจำ รพ.สต.</span>
-              </div>
-              <div class="cert-seal">🎖️ ตราประทับ อสม.</div>
-              <div class="cert-sign">
-                <div class="sign-line"></div>
-                <span>ครูผู้สอนสุขศึกษา</span>
-              </div>
-            </div>
-          </div>
-
-          <div class="cert-actions-bar">
-            <button id="btn-print-cert" class="btn btn-primary-action">
-              📸 บันทึก / ปริ้นต์เกียรติบัตรส่งครู
-            </button>
-            <button id="btn-close-cert-2" class="btn btn-secondary">
-              ปิดหน้าต่าง
-            </button>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- Welcome / Start Overlay -->
-    <div id="screen-welcome" class="modal-overlay">
-      <div class="modal-dialog glass-panel welcome-panel">
-        <div class="welcome-badge">EDUTAINMENT SURVIVAL</div>
-        <h1 class="welcome-title">ชุมชนสู้โรค<br><span>Survival Outbreak</span></h1>
-        <p class="welcome-desc">
-          คุณคือชาวบ้านคนหนึ่งในชุมชนที่กำลังเผชิญกับการระบาดของโรคตามฤดูกาล คุณต้องหาน้ำ อาหาร และพักผ่อนเพื่อดำรงชีวิต แต่ระวัง! การตัดสินใจที่ไม่ระมัดระวังอาจทำให้คุณติดเชื้อ <strong>ไข้เลือดออก, ไข้หูดับ, โรคฉี่หนู หรืออุจจาระร่วง</strong>
-        </p>
-        <div class="key-features-grid">
-          <div class="feature-item">
-            <span class="f-icon">🦟</span>
-            <h4>ไข้เลือดออก</h4>
-            <small>คว่ำกะลา ทายากันยุง กางมุ้ง</small>
-          </div>
-          <div class="feature-item">
-            <span class="f-icon">🥩</span>
-            <h4>ไข้หูดับ</h4>
-            <small>ปรุงหมูให้สุก 100%</small>
-          </div>
-          <div class="feature-item">
-            <span class="f-icon">👢</span>
-            <h4>โรคฉี่หนู</h4>
-            <small>สวมบูทก่อนลุยน้ำขัง</small>
-          </div>
-          <div class="feature-item">
-            <span class="f-icon">🍲</span>
-            <h4>ท้องร่วง</h4>
-            <small>ต้มน้ำสุก กินร้อน ล้างมือ</small>
-          </div>
-          <div class="feature-item">
-            <span class="f-icon">🤧</span>
-            <h4>ไข้หวัดใหญ่</h4>
-            <small>สวมหน้ากากในที่แออัด</small>
-          </div>
-        </div>
-        <button id="btn-start-game" class="btn-primary-action pulse-anim">
-          🚀 เริ่มต้นการเอาชีวิตรอด
-        </button>
       </div>
     </div>
   </div>
 
-  <!-- Floating FX Container for Stars & Pop Feedback -->
-  <div id="floating-fx-container"></div>
+  <!-- PC Side Key Hints -->
+  <aside class="desktop-side-hint">
+    <h3>BIO-HUNTER บน PC</h3>
+    <p>• <strong>เดิน:</strong> WASD / ปุ่มลูกศร หรือคลิกลากเมาส์</p>
+    <p>• <strong>Dash หลบบอส:</strong> Space / Shift</p>
+    <p>• <strong>เลือกสกิล Level Up:</strong> กดคีย์ 1 / 2 / 3</p>
+    <p>• <strong>พักเกม:</strong> Esc</p>
+    <p style="color:#7dd3fc;">แนะนำเปิดบนมือถือแนวตั้งเพื่อสัมผัสประสบการณ์นิ้วโป้งเดียวเต็มจอ!</p>
+  </aside>
 
-  <!-- Sleep Transition Fade Overlay -->
-  <div id="sleep-overlay" class="sleep-overlay">
-    <div class="sleep-modal-content">
-      <div class="sleep-icon">💤</div>
-      <div class="sleep-text" id="sleep-text">กำลังนอนหลับพักผ่อน...</div>
-      <div class="sleep-subtext" id="sleep-subtext">เวลาในเกมผ่านไป 7 ชั่วโมง</div>
-    </div>
-  </div>
-
-  <!-- Game Scripts (Modular Architecture) -->
-  <script src="js/audio.js?v=2"></script>
-  <script src="js/data/diseases.js?v=2"></script>
-  <script src="js/data/items.js?v=2"></script>
-  <script src="js/engine/input.js?v=2"></script>
-  <script src="js/entities/npc.js?v=2"></script>
-  <script src="js/systems/quests.js?v=2"></script>
-  <script src="js/systems/minigames.js?v=2"></script>
-  <script src="js/engine/world.js?v=2"></script>
-  <script src="js/entities/player.js?v=2"></script>
-  <script src="js/systems/survival.js?v=2"></script>
-  <script src="js/systems/disease.js?v=2"></script>
-  <script src="js/systems/weather.js?v=2"></script>
-  <script src="js/engine/renderer.js?v=2"></script>
-  <script type="module" src="js/engine/renderer3d.js?v=2"></script>
-  <script src="js/main.js?v=2"></script>
+  <script src="./js/data/gameData.js?v=4"></script>
+  <script src="./js/shared/save.js?v=4"></script>
+  <script src="./js/shared/audio.js?v=4"></script>
+  <script src="./js/shared/cert.js?v=4"></script>
+  <script src="./js/engine/renderer.js?v=4"></script>
+  <script src="./js/engine/game.js?v=4"></script>
+  <script src="./js/app.js?v=4"></script>
+  <script>
+    if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+      window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
+    }
+  </script>
 </body>
 </html>

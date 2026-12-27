@@ -1,0 +1,19 @@
+{
+  "name": "BIO-HUNTER: นักล่าเชื้อจิ๋ว",
+  "short_name": "BIO-HUNTER",
+  "description": "เกม Action Roguelite สไตล์ Archero เดินฉากทีละห้อง ป้องกัน 3 โรคติดต่อในวัยเรียน (ไข้เลือดออก อุจจาระร่วง ไข้หวัดใหญ่) 12 ด่าน + Endless",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#040812",
+  "theme_color": "#0284c7",
+  "lang": "th",
+  "icons": [
+    {
+      "src": "./icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
